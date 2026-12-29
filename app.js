@@ -57,8 +57,8 @@
     if (v.productUrl) {
       if (!isUrl(v.productUrl)) { setField('productUrl', 'bad', '! 주소 확인', 'http:// 또는 https://로 시작하는 주소를 넣어 주세요.'); bad++; }
       else if (ino && byIno[ino]) { prod = byIno[ino]; if ($('productSel').value !== prod.id) $('productSel').value = prod.id; setField('productUrl', 'ok', '✓ 제품 찾음', '<b>' + prod.name + '</b> 상세페이지가 준비돼 있어요.'); filled++; }
-      else if (sel && byId[sel]) { prod = byId[sel]; setField('productUrl', 'ok', '✓ 제품 선택됨', '<b>' + prod.name + '</b> 상세페이지로 만들어요.'); filled++; }
-      else { unknown = true; setField('productUrl', 'ok', '✓ 입력됨', '이 제품은 아직 저장된 상세페이지가 없어요. AI에 붙여넣을 프롬프트로 대신 만들어 드려요.'); filled++; }
+      else if (!ino && sel && byId[sel]) { prod = byId[sel]; setField('productUrl', 'ok', '✓ 제품 선택됨', '<b>' + prod.name + '</b> 상세페이지로 만들어요.'); filled++; }
+      else { unknown = true; $('productSel').value = ''; setField('productUrl', 'ok', '✓ 입력됨', '이 제품은 아직 저장된 상세페이지가 없어요. AI에 붙여넣을 프롬프트로 대신 만들어 드려요.'); filled++; }
     } else if (sel && byId[sel]) { prod = byId[sel]; setField('productUrl', 'ok', '✓ 제품 선택됨', '<b>' + prod.name + '</b> 상세페이지로 만들어요.'); filled++; }
     else setField('productUrl', '', '필수', '지쿱 쇼핑몰 제품 페이지의 공유 주소를 넣으면 제품을 자동으로 찾아요.');
 
@@ -182,7 +182,7 @@
   }
 
   ['productUrl', 'q1', 'q2', 'q3'].forEach(function (id) {
-    $(id).addEventListener('input', function () { if (id === 'productUrl') { var n = itemNo(val(id)); if (!(n && byIno[n])) $('productSel').value = byIno[n] ? byIno[n].id : $('productSel').value; } render(); });
+    $(id).addEventListener('input', render);
     $(id).addEventListener('paste', function (e) { handlePaste(e, id); });
     $(id).addEventListener('focus', function () { try { $(id).select(); } catch (e) {} });
   });
@@ -190,7 +190,7 @@
   $('productSel').addEventListener('change', function () {
     var p = byId[$('productSel').value];
     var n = itemNo(val('productUrl'));
-    if (p && n && byIno[n] && byIno[n].id !== p.id) $('productUrl').value = '';
+    if (p && n && !(byIno[n] && byIno[n].id === p.id)) $('productUrl').value = '';
     render();
   });
   $('copyBtn').addEventListener('click', handleCopy);
