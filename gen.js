@@ -116,8 +116,16 @@
     var cfg = {
       id: o.live === false ? '' : String(p.id),
       site: SITE, retail: retail, t: t, s: s,
-      links: { '1': o.links[1], '2': o.links[2], '3': o.links[3] }
+      links: {}
     };
+    /* 링크오더를 넣은 수량만 버튼으로 보여 준다 (1개는 필수, 2·3개는 선택) */
+    var qs = [1, 2, 3].filter(function (q) { return !!o.links[q]; });
+    qs.forEach(function (q) { cfg.links[String(q)] = o.links[q]; });
+    var qtyRow = qs.length > 1
+      ? '<li><span class="k">수량</span><span class="v"><span class="gct-qty">' + qs.map(function (q, i) {
+          return '<button type="button" data-q="' + q + '"' + (i === 0 ? ' class="on"' : '') + '>' + q + '개</button>';
+        }).join('') + '</span></span></li>'
+      : '';
     var s1 = (s && typeof s[0] === 'number') ? s[0] : shipOf(t[0]);
     var desc = esc(p.desc || '').replace(/\n/g, '<br>');
     var body = [
@@ -132,7 +140,7 @@
       '<li data-gc="retailrow"' + (retail > t[0] ? '' : ' style="display:none"') + '><span class="k">소비자가</span><span class="v retail" data-gc="retail">' + won(retail) + '</span></li>',
       '<li><span class="k">링크오더가</span><span class="v sale"><span data-gc="price">' + won(t[0]) + '</span><span class="gct-disc" data-gc="disc"></span></span></li>',
       '<li><span class="k">배송비</span><span class="v"><span data-gc="ship">' + (s1 ? won(s1) : '무료') + '</span> <small>(50,000원 이상 구매 시 무료배송)</small></span></li>',
-      '<li><span class="k">수량</span><span class="v"><span class="gct-qty"><button type="button" data-q="1" class="on">1개</button><button type="button" data-q="2">2개</button><button type="button" data-q="3">3개</button></span></span></li>',
+      qtyRow,
       '</ul>',
       '<div class="gct-total"><span class="lab">총 결제금액</span><span class="sum" data-gc="sum">' + won(t[0] + s1) + '</span><span class="save" data-gc="save"></span></div>',
       '<a class="gct-buy" data-gc="buy" href="' + esc(o.links[1]) + '" target="_blank" rel="noopener">구매하기</a>',
