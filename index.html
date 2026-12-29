@@ -1,0 +1,1771 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>지쿱 상세페이지 프롬프트 생성기 | AI University</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    :root {
+      --primary: #0abab5;
+      --primary-dark: #079692;
+      --primary-darker: #067d7a;
+      --primary-soft: #e8f8f7;
+      --primary-border: #bceae8;
+      --bg: #f4f8f8;
+      --surface: #ffffff;
+      --surface-muted: #f8fbfb;
+      --text: #142223;
+      --text-secondary: #4a5e5f;
+      --text-muted: #718788;
+      --border: #dce6e6;
+      --border-strong: #c2d2d2;
+      --warn-bg: #fff8eb;
+      --warn-border: #f5d08a;
+      --warn-text: #945d05;
+      --ready: #0d9f6e;
+      --ready-dark: #087f58;
+      --ready-bg: #e6f9f1;
+      --ready-border: #7fd9b8;
+      --ready-shadow: 0 10px 26px rgba(13, 159, 110, 0.30);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 2px 8px rgba(10, 42, 42, 0.04);
+      --shadow-md: 0 10px 28px rgba(10, 42, 42, 0.06);
+      --shadow-primary: 0 8px 20px rgba(10, 186, 181, 0.24);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+      background:
+        radial-gradient(circle at 8% 0%, rgba(10, 186, 181, 0.10) 0%, transparent 34%),
+        radial-gradient(circle at 92% 4%, rgba(10, 186, 181, 0.07) 0%, transparent 30%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      letter-spacing: -0.02em;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    button, input, textarea {
+      font-family: inherit;
+      letter-spacing: -0.015em;
+    }
+
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 18px 14px 48px;
+    }
+
+    /* Header */
+    .header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .header.is-ready {
+      border-color: var(--ready-border);
+      box-shadow: 0 8px 24px rgba(13, 159, 110, 0.09);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: flex-start;
+      gap: 13px;
+      max-width: 720px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #0abab5 0%, #079692 100%);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 6px 14px rgba(10, 186, 181, 0.26);
+    }
+
+    .brand-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      padding: 2px 9px;
+      border-radius: 999px;
+      margin-bottom: 5px;
+    }
+
+    .header h1 {
+      margin: 0 0 3px;
+      font-size: clamp(19px, 2.5vw, 25px);
+      font-weight: 800;
+      line-height: 1.3;
+      color: var(--text);
+    }
+
+    .header p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+    }
+
+    .status-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--text-secondary);
+      white-space: nowrap;
+      transition: all 0.22s ease;
+    }
+
+    .pill .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #9fb2b3;
+      flex-shrink: 0;
+    }
+
+    .pill.ready {
+      background: var(--ready-bg);
+      border-color: var(--ready-border);
+      color: var(--ready-dark);
+      box-shadow: 0 2px 8px rgba(13, 159, 110, 0.14);
+    }
+
+    .pill.ready .dot {
+      background: var(--ready);
+      box-shadow: 0 0 0 3px rgba(13, 159, 110, 0.2);
+    }
+
+    .pill.partial {
+      background: var(--primary-soft);
+      border-color: var(--primary-border);
+      color: var(--primary-darker);
+    }
+
+    .pill.partial .dot {
+      background: var(--primary);
+    }
+
+    .pill.warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .pill.warn .dot {
+      background: #e59400;
+    }
+
+    /* Main Grid */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (min-width: 900px) {
+      .container {
+        padding: 26px 24px 64px;
+      }
+      .header {
+        padding: 22px 26px;
+        margin-bottom: 20px;
+      }
+      .workspace {
+        grid-template-columns: minmax(0, 1.02fr) minmax(0, 1.04fr);
+        gap: 22px;
+      }
+      .preview-sticky {
+        position: sticky;
+        top: 18px;
+      }
+    }
+
+    /* Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .card.is-ready {
+      border-color: var(--ready-border);
+      box-shadow: 0 12px 30px rgba(13, 159, 110, 0.12);
+    }
+
+    .card-header {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #fbfdfd;
+      transition: background 0.25s ease, border-color 0.25s ease;
+    }
+
+    .card.is-ready .card-header {
+      background: #f2fbf7;
+      border-bottom-color: #c8edd9;
+    }
+
+    .card-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .step-badge {
+      width: 26px;
+      height: 26px;
+      border-radius: 9px;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-size: 13px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+    }
+
+    .card.is-ready .step-badge {
+      background: var(--ready);
+      color: #fff;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .card-subtitle {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .card-body {
+      padding: 18px;
+    }
+
+    @media (min-width: 900px) {
+      .card-header {
+        padding: 18px 22px;
+      }
+      .card-body {
+        padding: 20px 22px 22px;
+      }
+    }
+
+    /* Helper action bar */
+    .helper-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--primary);
+      color: var(--primary-dark);
+      background: var(--primary-soft);
+    }
+
+    .btn-ghost:active {
+      transform: translateY(1px);
+    }
+
+    .btn-ghost.danger:hover {
+      border-color: #e17055;
+      color: #c0392b;
+      background: #fff5f3;
+    }
+
+    /* Core 4 Fields */
+    .core-fields {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .field {
+      padding: 13px 13px 12px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: #fcfefe;
+      transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .field:focus-within {
+      border-color: var(--primary);
+      background: #ffffff;
+      box-shadow: 0 0 0 3.5px rgba(10, 186, 181, 0.12);
+    }
+
+    .field.is-valid-card {
+      border-color: #8ddbc0;
+      background: #f9fefb;
+    }
+
+    .field.is-warning-card {
+      border-color: #f2c472;
+      background: #fffcf5;
+    }
+
+    .field-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .field label {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+    }
+
+    .field-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .field.is-valid-card .field-num {
+      background: var(--ready);
+    }
+
+    .field-state {
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .field-state.ok {
+      color: var(--ready-dark);
+    }
+
+    .field-state.warn {
+      color: var(--warn-text);
+    }
+
+    .field-state.empty {
+      color: #93a7a8;
+      font-weight: 600;
+    }
+
+    .input-row {
+      display: flex;
+      align-items: stretch;
+      gap: 7px;
+    }
+
+    .input-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-control {
+      width: 100%;
+      padding: 12px 34px 12px 13px;
+      font-size: 14px;
+      color: var(--text);
+      background: #ffffff;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 10px;
+      outline: none;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+      word-break: break-all;
+    }
+
+    .input-control::placeholder {
+      color: #99adad;
+      font-size: 13px;
+    }
+
+    .input-control:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(10, 186, 181, 0.14);
+    }
+
+    .input-control.is-valid {
+      border-color: #63c9aa;
+    }
+
+    .input-control.is-warning {
+      border-color: #eab354;
+      background: #fffdf7;
+    }
+
+    .clear-field-btn {
+      position: absolute;
+      right: 7px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: #8ca2a2;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .clear-field-btn.visible {
+      display: inline-flex;
+    }
+
+    .clear-field-btn:hover {
+      background: #e9f1f1;
+      color: var(--text);
+    }
+
+    /* Paste button beside each field */
+    .btn-paste {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 0 12px;
+      min-width: 72px;
+      border: 1.5px solid var(--primary-border);
+      background: var(--primary-soft);
+      color: var(--primary-darker);
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+
+    .btn-paste:hover {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-paste:active {
+      transform: translateY(1px);
+    }
+
+    .btn-paste.pasted {
+      background: var(--ready);
+      border-color: var(--ready);
+      color: #fff;
+    }
+
+    .field-hint {
+      margin: 6px 2px 0;
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .field-hint.warn {
+      color: var(--warn-text);
+      font-weight: 600;
+    }
+
+    /* Collapsible Optional GitHub Section */
+    .optional-details {
+      margin-top: 16px;
+      border: 1px dashed var(--border-strong);
+      border-radius: 13px;
+      background: var(--surface-muted);
+      overflow: hidden;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .optional-details[open] {
+      border-style: solid;
+      border-color: var(--border);
+      background: #ffffff;
+    }
+
+    .optional-summary {
+      list-style: none;
+      padding: 12px 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      user-select: none;
+    }
+
+    .optional-summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .optional-summary-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .tag-opt {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: #eaf0f0;
+      border: 1px solid var(--border);
+      padding: 2px 7px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .tag-opt.has-value {
+      color: var(--primary-darker);
+      background: var(--primary-soft);
+      border-color: var(--primary-border);
+    }
+
+    .chevron {
+      color: var(--text-muted);
+      flex-shrink: 0;
+      transition: transform 0.2s ease;
+    }
+
+    .optional-details[open] .chevron {
+      transform: rotate(180deg);
+    }
+
+    .optional-body {
+      padding: 4px 14px 14px;
+      border-top: 1px solid #eef4f4;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .opt-field {
+      padding-top: 8px;
+    }
+
+    .opt-field label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Ready Banner & Top Copy Action in Preview */
+    .ready-cta-box {
+      padding: 14px;
+      border-radius: 14px;
+      background: #f5fbfb;
+      border: 1.5px solid var(--border);
+      margin-bottom: 14px;
+      transition: all 0.25s ease;
+    }
+
+    .card.is-ready .ready-cta-box {
+      background: var(--ready-bg);
+      border-color: var(--ready-border);
+    }
+
+    .ready-status-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .ready-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-secondary);
+    }
+
+    .card.is-ready .ready-badge {
+      color: var(--ready-dark);
+    }
+
+    .char-badge {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 2px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-secondary);
+    }
+
+    .action-bar {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 9px;
+    }
+
+    @media (min-width: 500px) {
+      .action-bar {
+        grid-template-columns: 1.75fr 1fr;
+      }
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 15px 18px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0abab5 0%, #089e9a 100%);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: var(--shadow-primary);
+      transition: transform 0.14s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #09aba6 0%, #078c88 100%);
+      box-shadow: 0 10px 22px rgba(10, 186, 181, 0.34);
+    }
+
+    .btn-primary:active {
+      transform: translateY(1px);
+    }
+
+    .card.is-ready .btn-primary {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      box-shadow: var(--ready-shadow);
+    }
+
+    .card.is-ready .btn-primary:hover {
+      background: linear-gradient(135deg, #0ea572 0%, #047d57 100%);
+      box-shadow: 0 12px 28px rgba(13, 159, 110, 0.38);
+    }
+
+    .btn-primary.copied {
+      background: linear-gradient(135deg, #067d56 0%, #046c4e 100%) !important;
+      box-shadow: 0 8px 20px rgba(6, 125, 86, 0.32) !important;
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      padding: 13px 14px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 12px;
+      background: #ffffff;
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--primary);
+      color: var(--primary-dark);
+      background: var(--primary-soft);
+    }
+
+    .btn-secondary:active {
+      transform: translateY(1px);
+    }
+
+    /* Notice / checklist */
+    .missing-banner {
+      margin-bottom: 12px;
+      padding: 10px 13px;
+      border-radius: var(--radius-sm);
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      font-size: 12.5px;
+      font-weight: 600;
+      display: none;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .missing-banner.visible {
+      display: flex;
+    }
+
+    /* Prompt Box */
+    .prompt-box {
+      position: relative;
+      background: #f8fbfb;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 15px;
+      max-height: 410px;
+      overflow-y: auto;
+      font-size: 13.3px;
+      line-height: 1.66;
+      color: #1e2f30;
+      white-space: pre-wrap;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+
+    @media (min-width: 900px) {
+      .prompt-box {
+        max-height: 460px;
+      }
+    }
+
+    .prompt-box::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    .prompt-box::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .prompt-box::-webkit-scrollbar-thumb {
+      background: #cbdad9;
+      border-radius: 999px;
+      border: 2px solid #f8fbfb;
+    }
+
+    .ph-placeholder {
+      background: #fff3d6;
+      color: #8f5a00;
+      border-radius: 4px;
+      padding: 0 3px;
+      font-weight: 600;
+    }
+
+    .ph-filled {
+      background: #dff7f0;
+      color: #06694a;
+      border-radius: 4px;
+      padding: 0 3px;
+      font-weight: 700;
+      word-break: break-all;
+    }
+
+    .ph-section {
+      color: var(--primary-darker);
+      font-weight: 800;
+    }
+
+    .preview-foot-note {
+      margin-top: 11px;
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translate(-50%, 16px);
+      background: #142829;
+      color: #ffffff;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      z-index: 1000;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .toast-check {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Footer */
+    .footer {
+      margin-top: 24px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Top Header -->
+    <header id="pageHeader" class="header">
+      <div class="brand-group">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+          </svg>
+        </div>
+        <div>
+          <span class="brand-eyebrow">GCOOP · AI University</span>
+          <h1>지쿱 상세페이지 프롬프트 생성기</h1>
+          <p>아래 4칸에 주소만 붙여넣으면, 한 번에 복사할 수 있는 AI 프롬프트가 완성돼요.</p>
+        </div>
+      </div>
+      <div class="status-row" aria-live="polite">
+        <span id="requiredPill" class="pill">
+          <span class="dot"></span>
+          <span id="requiredPillText">필수 0/4 입력됨</span>
+        </span>
+      </div>
+    </header>
+
+    <!-- Main 2-column Workspace -->
+    <main class="workspace">
+      <!-- Left: 4 Core Paste Fields + Collapsible Optional -->
+      <section class="card" aria-labelledby="formTitle">
+        <div class="card-header">
+          <div class="card-title-wrap">
+            <span class="step-badge">1</span>
+            <div>
+              <h2 id="formTitle" class="card-title">필수 주소 4개 붙여넣기</h2>
+              <div class="card-subtitle">오른쪽 '붙여넣기' 버튼으로 간편하게 채워 보세요.</div>
+            </div>
+          </div>
+          <div class="helper-actions">
+            <button type="button" id="fillSampleBtn" class="btn-ghost" title="연습용 예시 주소 채우기">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3v3m0 12v3M3 12h3m12 0h3m-3.2-6.8-2.1 2.1M8.3 15.7l-2.1 2.1m0-12.6 2.1 2.1m7.4 7.4 2.1 2.1"></path>
+              </svg>
+              예시 채우기
+            </button>
+            <button type="button" id="resetBtn" class="btn-ghost danger" title="입력 내용 모두 지우기">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 6h18"></path>
+                <path d="M8 6V4h8v2"></path>
+                <path d="M19 6l-1 14H6L5 6"></path>
+              </svg>
+              초기화
+            </button>
+          </div>
+        </div>
+
+        <div class="card-body">
+          <form id="promptForm" novalidate>
+            <div class="core-fields">
+              <!-- Field 1: Product URL -->
+              <div id="card-productUrl" class="field">
+                <div class="field-label-row">
+                  <label for="productUrl">
+                    <span class="field-num">1</span>
+                    상세페이지 주소
+                  </label>
+                  <span id="state-productUrl" class="field-state empty">필수</span>
+                </div>
+                <div class="input-row">
+                  <div class="input-wrap">
+                    <input
+                      id="productUrl"
+                      name="productUrl"
+                      type="url"
+                      class="input-control"
+                      value=""
+                      placeholder="여기에 상세페이지 주소를 붙여넣어 주세요"
+                      autocomplete="off"
+                      spellcheck="false"
+                    />
+                    <button type="button" class="clear-field-btn" data-clear="productUrl" aria-label="상세페이지 주소 지우기">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                    </button>
+                  </div>
+                  <button type="button" class="btn-paste" data-paste="productUrl" aria-label="클립보드에서 상세페이지 주소 붙여넣기">붙여넣기</button>
+                </div>
+                <p id="hint-productUrl" class="field-hint">지쿱 쇼핑몰 제품 페이지의 공유 URL을 넣어 주세요.</p>
+              </div>
+
+              <!-- Field 2: Qty 1 -->
+              <div id="card-qty1Url" class="field">
+                <div class="field-label-row">
+                  <label for="qty1Url">
+                    <span class="field-num">2</span>
+                    링크오더 1번(수량 1개)
+                  </label>
+                  <span id="state-qty1Url" class="field-state empty">필수</span>
+                </div>
+                <div class="input-row">
+                  <div class="input-wrap">
+                    <input
+                      id="qty1Url"
+                      name="qty1Url"
+                      type="url"
+                      class="input-control"
+                      value=""
+                      placeholder="여기에 링크오더 1번 주소를 붙여넣어 주세요"
+                      autocomplete="off"
+                      spellcheck="false"
+                    />
+                    <button type="button" class="clear-field-btn" data-clear="qty1Url" aria-label="링크오더 1번 지우기">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                    </button>
+                  </div>
+                  <button type="button" class="btn-paste" data-paste="qty1Url" aria-label="클립보드에서 링크오더 1번 붙여넣기">붙여넣기</button>
+                </div>
+                <p id="hint-qty1Url" class="field-hint" hidden></p>
+              </div>
+
+              <!-- Field 3: Qty 2 -->
+              <div id="card-qty2Url" class="field">
+                <div class="field-label-row">
+                  <label for="qty2Url">
+                    <span class="field-num">3</span>
+                    링크오더 2번(수량 2개)
+                  </label>
+                  <span id="state-qty2Url" class="field-state empty">필수</span>
+                </div>
+                <div class="input-row">
+                  <div class="input-wrap">
+                    <input
+                      id="qty2Url"
+                      name="qty2Url"
+                      type="url"
+                      class="input-control"
+                      value=""
+                      placeholder="여기에 링크오더 2번 주소를 붙여넣어 주세요"
+                      autocomplete="off"
+                      spellcheck="false"
+                    />
+                    <button type="button" class="clear-field-btn" data-clear="qty2Url" aria-label="링크오더 2번 지우기">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                    </button>
+                  </div>
+                  <button type="button" class="btn-paste" data-paste="qty2Url" aria-label="클립보드에서 링크오더 2번 붙여넣기">붙여넣기</button>
+                </div>
+                <p id="hint-qty2Url" class="field-hint" hidden></p>
+              </div>
+
+              <!-- Field 4: Qty 3 -->
+              <div id="card-qty3Url" class="field">
+                <div class="field-label-row">
+                  <label for="qty3Url">
+                    <span class="field-num">4</span>
+                    링크오더 3번(수량 3개)
+                  </label>
+                  <span id="state-qty3Url" class="field-state empty">필수</span>
+                </div>
+                <div class="input-row">
+                  <div class="input-wrap">
+                    <input
+                      id="qty3Url"
+                      name="qty3Url"
+                      type="url"
+                      class="input-control"
+                      value=""
+                      placeholder="여기에 링크오더 3번 주소를 붙여넣어 주세요"
+                      autocomplete="off"
+                      spellcheck="false"
+                    />
+                    <button type="button" class="clear-field-btn" data-clear="qty3Url" aria-label="링크오더 3번 지우기">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                    </button>
+                  </div>
+                  <button type="button" class="btn-paste" data-paste="qty3Url" aria-label="클립보드에서 링크오더 3번 붙여넣기">붙여넣기</button>
+                </div>
+                <p id="hint-qty3Url" class="field-hint" hidden></p>
+              </div>
+            </div>
+
+            <!-- Collapsible Optional GitHub Info -->
+            <details id="optionalDetails" class="optional-details">
+              <summary class="optional-summary">
+                <span class="optional-summary-left">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path>
+                  </svg>
+                  깃허브 저장소 / 폴더명 (선택)
+                  <span id="optSummaryBadge" class="tag-opt">비워도 돼요</span>
+                </span>
+                <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </summary>
+              <div class="optional-body">
+                <div class="opt-field">
+                  <div class="field-label-row">
+                    <label for="githubRepo">배포할 깃허브 저장소</label>
+                    <span id="state-githubRepo" class="field-state empty"></span>
+                  </div>
+                  <div class="input-row">
+                    <div class="input-wrap">
+                      <input
+                        id="githubRepo"
+                        name="githubRepo"
+                        type="url"
+                        class="input-control"
+                        value=""
+                        placeholder="https://github.com/아이디/저장소명 (선택)"
+                        autocomplete="off"
+                        spellcheck="false"
+                      />
+                      <button type="button" class="clear-field-btn" data-clear="githubRepo" aria-label="깃허브 저장소 지우기">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                      </button>
+                    </div>
+                    <button type="button" class="btn-paste" data-paste="githubRepo" aria-label="클립보드에서 깃허브 저장소 주소 붙여넣기">붙여넣기</button>
+                  </div>
+                  <p id="hint-githubRepo" class="field-hint" hidden></p>
+                </div>
+
+                <div class="opt-field">
+                  <div class="field-label-row">
+                    <label for="folderSlug">폴더명 / 영문 슬러그</label>
+                    <span id="state-folderSlug" class="field-state empty"></span>
+                  </div>
+                  <div class="input-wrap">
+                    <input
+                      id="folderSlug"
+                      name="folderSlug"
+                      type="text"
+                      class="input-control"
+                      value=""
+                      placeholder="예: product-slug (선택)"
+                      autocomplete="off"
+                      spellcheck="false"
+                    />
+                    <button type="button" class="clear-field-btn" data-clear="folderSlug" aria-label="폴더명 지우기">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                    </button>
+                  </div>
+                  <p id="hint-folderSlug" class="field-hint" hidden></p>
+                </div>
+              </div>
+            </details>
+          </form>
+        </div>
+      </section>
+
+      <!-- Right: Ready CTA + Live Prompt Preview -->
+      <section id="previewCard" class="card preview-sticky" aria-labelledby="previewTitle">
+        <div class="card-header">
+          <div class="card-title-wrap">
+            <span class="step-badge">2</span>
+            <div>
+              <h2 id="previewTitle" class="card-title">세팅된 프롬프트 복사</h2>
+              <div class="card-subtitle">스크롤할 필요 없이 버튼만 한 번 눌러 복사하세요.</div>
+            </div>
+          </div>
+          <span id="previewReadyPill" class="pill">
+            <span class="dot"></span>
+            <span id="previewReadyText">0/4 대기 중</span>
+          </span>
+        </div>
+
+        <div class="card-body">
+          <!-- Prominent One-Click Action Box RIGHT AT THE TOP (No scrolling needed) -->
+          <div class="ready-cta-box">
+            <div class="ready-status-line">
+              <span id="readyMessage" class="ready-badge">필수 주소 4개를 모두 넣으면 바로 준비 완료!</span>
+              <span id="charCount" class="char-badge">0자</span>
+            </div>
+            <div class="action-bar">
+              <button type="button" id="copyBtn" class="btn-primary">
+                <svg id="copyIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+                <span id="copyBtnText">세팅된 프롬프트 한 번에 복사</span>
+              </button>
+              <button type="button" id="downloadBtn" class="btn-secondary">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                텍스트(.txt) 저장
+              </button>
+            </div>
+          </div>
+
+          <div id="missingBanner" class="missing-banner" role="status">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+              <line x1="12" y1="9" x2="12" y2="13"></line>
+              <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+            <span id="missingBannerText"></span>
+          </div>
+
+          <div id="promptPreview" class="prompt-box" aria-live="polite" tabindex="0"></div>
+
+          <div class="preview-foot-note">
+            <span>민트색은 입력된 값, 노란색은 미입력 표시예요.</span>
+            <span id="savedIndicator">처음 열면 빈 칸으로 시작해요</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      지쿱 파트너 · AI University 학습용 프롬프트 도우미
+    </footer>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    <span class="toast-check" aria-hidden="true">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="20 6 9 17 4 12"></polyline>
+      </svg>
+    </span>
+    <span id="toastText">복사되었습니다!</span>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'gcoop_prompt_generator_v1';
+      const FIELD_IDS = ['productUrl', 'qty1Url', 'qty2Url', 'qty3Url', 'githubRepo', 'folderSlug'];
+      const REQUIRED_IDS = ['productUrl', 'qty1Url', 'qty2Url', 'qty3Url'];
+      const URL_IDS = ['productUrl', 'qty1Url', 'qty2Url', 'qty3Url', 'githubRepo'];
+
+      const SAMPLE_DATA = {
+        productUrl: 'https://vcshop.gcoop.com/snsShare?sns_mid=display&sns_item_no=0000',
+        qty1Url: 'https://vcshop.gcoop.com/kr/nonMemberOrder?no=예시코드1',
+        qty2Url: 'https://vcshop.gcoop.com/kr/nonMemberOrder?no=예시코드2',
+        qty3Url: 'https://vcshop.gcoop.com/kr/nonMemberOrder?no=예시코드3',
+        githubRepo: 'https://github.com/my-id/gcoop-pages',
+        folderSlug: 'product-slug'
+      };
+
+      const el = {};
+      FIELD_IDS.forEach((id) => {
+        el[id] = document.getElementById(id);
+      });
+      el.pageHeader = document.getElementById('pageHeader');
+      el.previewCard = document.getElementById('previewCard');
+      el.promptPreview = document.getElementById('promptPreview');
+      el.charCount = document.getElementById('charCount');
+      el.requiredPill = document.getElementById('requiredPill');
+      el.requiredPillText = document.getElementById('requiredPillText');
+      el.previewReadyPill = document.getElementById('previewReadyPill');
+      el.previewReadyText = document.getElementById('previewReadyText');
+      el.readyMessage = document.getElementById('readyMessage');
+      el.optSummaryBadge = document.getElementById('optSummaryBadge');
+      el.optionalDetails = document.getElementById('optionalDetails');
+      el.missingBanner = document.getElementById('missingBanner');
+      el.missingBannerText = document.getElementById('missingBannerText');
+      el.copyBtn = document.getElementById('copyBtn');
+      el.copyBtnText = document.getElementById('copyBtnText');
+      el.copyIcon = document.getElementById('copyIcon');
+      el.downloadBtn = document.getElementById('downloadBtn');
+      el.fillSampleBtn = document.getElementById('fillSampleBtn');
+      el.resetBtn = document.getElementById('resetBtn');
+      el.toast = document.getElementById('toast');
+      el.toastText = document.getElementById('toastText');
+      el.savedIndicator = document.getElementById('savedIndicator');
+
+      let toastTimer = null;
+      let copyBtnTimer = null;
+      let latestPlainPrompt = '';
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function getValues() {
+        const vals = {};
+        FIELD_IDS.forEach((id) => {
+          vals[id] = (el[id].value || '').trim();
+        });
+        return vals;
+      }
+
+      function isHttpUrl(value) {
+        return /^https?:\/\/.+/i.test(value);
+      }
+
+      function isSlugFriendly(value) {
+        return /^[a-z0-9][a-z0-9_-]*$/i.test(value);
+      }
+
+      function buildGithubLine(githubRepo, folderSlug) {
+        const hasRepo = Boolean(githubRepo);
+        const hasSlug = Boolean(folderSlug);
+        if (hasRepo && hasSlug) {
+          return {
+            plain: `3. 배포할 깃허브 저장소(선택): ${githubRepo} / 폴더명: ${folderSlug}`,
+            html: `3. 배포할 깃허브 저장소(선택): <span class="ph-filled">${escapeHtml(githubRepo)}</span> / 폴더명: <span class="ph-filled">${escapeHtml(folderSlug)}</span>`
+          };
+        }
+        if (hasRepo) {
+          return {
+            plain: `3. 배포할 깃허브 저장소(선택): ${githubRepo}`,
+            html: `3. 배포할 깃허브 저장소(선택): <span class="ph-filled">${escapeHtml(githubRepo)}</span>`
+          };
+        }
+        if (hasSlug) {
+          return {
+            plain: `3. 배포할 깃허브 저장소(선택): (미입력) / 폴더명: ${folderSlug}`,
+            html: `3. 배포할 깃허브 저장소(선택): <span class="ph-placeholder">(미입력)</span> / 폴더명: <span class="ph-filled">${escapeHtml(folderSlug)}</span>`
+          };
+        }
+        return {
+          plain: '3. 배포할 깃허브 저장소(선택): (미입력)',
+          html: '3. 배포할 깃허브 저장소(선택): <span class="ph-placeholder">(미입력)</span>'
+        };
+      }
+
+      function formatValuePair(value, placeholder) {
+        if (value) {
+          return {
+            plain: value,
+            html: `<span class="ph-filled">${escapeHtml(value)}</span>`
+          };
+        }
+        return {
+          plain: placeholder,
+          html: `<span class="ph-placeholder">${escapeHtml(placeholder)}</span>`
+        };
+      }
+
+      function buildPrompt(vals) {
+        const product = formatValuePair(vals.productUrl, '[지쿱 쇼핑몰 제품 주소]');
+        const qty1 = formatValuePair(vals.qty1Url, '[수량 1개 링크오더 URL]');
+        const qty2 = formatValuePair(vals.qty2Url, '[수량 2개 링크오더 URL]');
+        const qty3 = formatValuePair(vals.qty3Url, '[수량 3개 링크오더 URL]');
+        const gh = buildGithubLine(vals.githubRepo, vals.folderSlug);
+
+        const bodyTailPlain =
+`[가격·링크·버튼 요구사항]
+- 비회원 주문 링크 3개를 직접 열어 수량별 소비자가, 회원가(또는 링크오더 할인가), 배송비, 최종 결제금액을 정확히 확인해 반영해 줘.
+- 수량 1개 / 2개 / 3개를 선택하면 총 결제금액이 실시간으로 바뀌고, '구매하기' 버튼(모바일 하단 고정 바 포함) 클릭 시 해당 수량의 비회원 주문 링크가 새 창으로 열리게 연결해 줘.
+- '교육자료 다운로드' 버튼은 완전히 제거해 줘.
+
+[원본 일치·탭 구성 요구사항]
+- 상세페이지 상단·본문의 이미지, 조각 이미지 간격, 원형 요소·배지 안의 글씨, 이미지 위 텍스트 위치를 임의로 재작성해서 어긋나게 만들지 마. 원본 페이지의 실제 HTML, CSS, 미디어 쿼리, 웹폰트를 그대로 추출해 100% 동일하게 구현해 줘. 만약 코드만으로 동일한 형태가 나오지 않는 복합 섹션이 있다면 실제 화면을 고해상도로 캡처한 이미지로 그대로 넣어 줘.
+- 하단 탭(제품상세 / F.A.Q / 정보공시 / 배송/교환/반품 등 실제 사이트 탭 구성 그대로)의 디자인, 색상, 밑줄 강조, 내부 텍스트·표 내용까지 원본과 똑같이 작동하도록 구현해 줘.
+
+[PC·모바일 반응형 및 가독성 최적화]
+- PC 화면(768px 이상): 상단 제품 요약은 좌측 이미지·우측 구매 정보 2단 레이아웃(최대 폭 약 1060px), 하단 상세 영역은 가운데 정렬(약 840px)로 안정감 있게 배치하고, 중복되는 모바일 하단 고정 구매 바는 숨겨 줘.
+- 모바일 화면(768px 미만): 가로 스크롤 없이 1단 풀폭으로 조각 이미지가 매끄럽게 이어지게 하고, 하단에 고정 '구매하기' 바를 배치해 줘.
+- 한글 가독성을 위해 word-break: keep-all, overflow-wrap: break-word, 자간(-0.02em), 줄간격(1.5~1.7), clamp() 반응형 글씨 크기를 적용해 줄바꿈과 간격을 깔끔하게 정리해 줘.
+
+[최종 확인 및 배포]
+- 모든 이미지 URL 정상 로드 여부, 가격·링크 정확성, 원형 배지와 탭 전환 동작을 점검한 뒤 단독 index.html 미리보기로 보여 줘.
+- 깃허브 저장소 주소를 입력한 경우 직접 업로드를 시도하고, 보안 정책이나 권한으로 자동 업로드가 안 되면 저장소에 바로 올릴 수 있도록 폴더 경로(폴더명/index.html)와 연결 방법을 짧게 안내해 줘.`;
+
+        const plain =
+`아래 지쿱 쇼핑몰 제품 상세페이지와 비회원 주문 링크를 확인해서, 원본과 시각적으로 동일한 반응형 단독 HTML 파일(index.html)을 미리보기(Canvas)로 만들어 줘. 블로그스팟에 한번에 코드를 붙여넣기할수 있도록 버튼도 만들어줘
+
+[입력 정보]
+1. 지쿱 쇼핑몰 제품 주소: ${product.plain}
+2. 수량별 비회원 주문 링크(링크오더):
+- 수량 1개: ${qty1.plain}
+- 수량 2개: ${qty2.plain}
+- 수량 3개: ${qty3.plain}
+${gh.plain}
+
+${bodyTailPlain}`;
+
+        const highlightedTail = escapeHtml(bodyTailPlain).replace(
+          /^\[[^\]]+\]$/gm,
+          (match) => `<span class="ph-section">${match}</span>`
+        );
+
+        const html =
+`아래 지쿱 쇼핑몰 제품 상세페이지와 비회원 주문 링크를 확인해서, 원본과 시각적으로 동일한 반응형 단독 HTML 파일(index.html)을 미리보기(Canvas)로 만들어 줘. 블로그스팟에 한번에 코드를 붙여넣기할수 있도록 버튼도 만들어줘
+
+<span class="ph-section">[입력 정보]</span>
+1. 지쿱 쇼핑몰 제품 주소: ${product.html}
+2. 수량별 비회원 주문 링크(링크오더):
+- 수량 1개: ${qty1.html}
+- 수량 2개: ${qty2.html}
+- 수량 3개: ${qty3.html}
+${gh.html}
+
+${highlightedTail}`;
+
+        return { plain, html };
+      }
+
+      function updateFieldValidation(id, value) {
+        const input = el[id];
+        const card = document.getElementById(`card-${id}`);
+        const stateEl = document.getElementById(`state-${id}`);
+        const hintEl = document.getElementById(`hint-${id}`);
+        const clearBtn = document.querySelector(`[data-clear="${id}"]`);
+        const isCore = REQUIRED_IDS.includes(id);
+
+        if (clearBtn) {
+          clearBtn.classList.toggle('visible', value.length > 0);
+        }
+
+        input.classList.remove('is-valid', 'is-warning');
+        if (card) card.classList.remove('is-valid-card', 'is-warning-card');
+        stateEl.className = 'field-state empty';
+        stateEl.textContent = isCore ? '필수' : '';
+
+        const isUrlField = URL_IDS.includes(id);
+
+        if (!value) {
+          if (id === 'productUrl') {
+            hintEl.className = 'field-hint';
+            hintEl.textContent = '지쿱 쇼핑몰 제품 페이지의 공유 URL을 넣어 주세요.';
+            hintEl.hidden = false;
+          } else {
+            hintEl.className = 'field-hint';
+            hintEl.textContent = '';
+            hintEl.hidden = true;
+          }
+          return { filled: false, valid: false, warning: false };
+        }
+
+        if (isUrlField) {
+          if (isHttpUrl(value)) {
+            input.classList.add('is-valid');
+            if (card) card.classList.add('is-valid-card');
+            stateEl.className = 'field-state ok';
+            stateEl.textContent = '✓ 입력됨';
+            if (id === 'productUrl') {
+              hintEl.className = 'field-hint';
+              hintEl.textContent = '지쿱 쇼핑몰 제품 페이지의 공유 URL을 넣어 주세요.';
+              hintEl.hidden = false;
+            } else {
+              hintEl.hidden = true;
+            }
+            return { filled: true, valid: true, warning: false };
+          } else {
+            input.classList.add('is-warning');
+            if (card) card.classList.add('is-warning-card');
+            stateEl.className = 'field-state warn';
+            stateEl.textContent = '! http 확인';
+            hintEl.className = 'field-hint warn';
+            hintEl.textContent = 'http:// 또는 https://로 시작하는 주소를 넣어 주세요.';
+            hintEl.hidden = false;
+            return { filled: true, valid: false, warning: true };
+          }
+        }
+
+        if (isSlugFriendly(value)) {
+          input.classList.add('is-valid');
+          stateEl.className = 'field-state ok';
+          stateEl.textContent = '✓ 사용 가능';
+          hintEl.hidden = true;
+          return { filled: true, valid: true, warning: false };
+        } else {
+          input.classList.add('is-warning');
+          stateEl.className = 'field-state warn';
+          stateEl.textContent = '영문 권장';
+          hintEl.className = 'field-hint warn';
+          hintEl.textContent = '깃허브 경로는 영문 소문자, 숫자, 하이픈(-) 사용을 권장해요.';
+          hintEl.hidden = false;
+          return { filled: true, valid: false, warning: true };
+        }
+      }
+
+      function saveToStorage() {
+        el.savedIndicator.textContent = '처음 열면 빈 칸으로 시작해요';
+      }
+
+      function loadFromStorage() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== 'object') return;
+          FIELD_IDS.forEach((id) => {
+            if (typeof parsed[id] === 'string') {
+              el[id].value = parsed[id];
+            }
+          });
+        } catch (err) {
+          // Ignore storage read errors in restricted contexts
+        }
+      }
+
+      function render() {
+        const vals = getValues();
+        let reqFilled = 0;
+        let reqWarnings = 0;
+
+        FIELD_IDS.forEach((id) => {
+          const status = updateFieldValidation(id, vals[id]);
+          if (REQUIRED_IDS.includes(id)) {
+            if (status.filled) reqFilled += 1;
+            if (status.warning) reqWarnings += 1;
+          }
+        });
+
+        const isAllReady = reqFilled === REQUIRED_IDS.length && reqWarnings === 0;
+
+        el.pageHeader.classList.toggle('is-ready', isAllReady);
+        el.previewCard.classList.toggle('is-ready', isAllReady);
+
+        // Status badges
+        if (isAllReady) {
+          el.requiredPill.className = 'pill ready';
+          el.requiredPillText.textContent = '준비 완료! (4/4)';
+          el.previewReadyPill.className = 'pill ready';
+          el.previewReadyText.textContent = '준비 완료!';
+          el.readyMessage.textContent = '✓ 4개 주소 입력 끝! 아래 버튼만 눌러 복사하세요.';
+        } else if (reqWarnings > 0) {
+          el.requiredPill.className = 'pill warn';
+          el.requiredPillText.textContent = `필수 ${reqFilled}/4 · URL 확인`;
+          el.previewReadyPill.className = 'pill warn';
+          el.previewReadyText.textContent = `확인 필요 (${reqWarnings}건)`;
+          el.readyMessage.textContent = '주소 형식을 한 번 확인해 주세요.';
+        } else if (reqFilled > 0) {
+          el.requiredPill.className = 'pill partial';
+          el.requiredPillText.textContent = `필수 ${reqFilled}/4 입력됨`;
+          el.previewReadyPill.className = 'pill partial';
+          el.previewReadyText.textContent = `${reqFilled}/4 입력 중`;
+          el.readyMessage.textContent = `조금만 더! 남은 필수 주소 ${REQUIRED_IDS.length - reqFilled}개를 넣어 주세요.`;
+        } else {
+          el.requiredPill.className = 'pill';
+          el.requiredPillText.textContent = '필수 0/4 입력됨';
+          el.previewReadyPill.className = 'pill';
+          el.previewReadyText.textContent = '0/4 대기 중';
+          el.readyMessage.textContent = '필수 주소 4개를 모두 넣으면 바로 준비 완료!';
+        }
+
+        // Optional summary badge
+        if (vals.githubRepo && vals.folderSlug) {
+          el.optSummaryBadge.className = 'tag-opt has-value';
+          el.optSummaryBadge.textContent = '저장소+폴더 입력됨';
+        } else if (vals.githubRepo) {
+          el.optSummaryBadge.className = 'tag-opt has-value';
+          el.optSummaryBadge.textContent = '저장소 입력됨';
+        } else if (vals.folderSlug) {
+          el.optSummaryBadge.className = 'tag-opt has-value';
+          el.optSummaryBadge.textContent = '폴더명 입력됨';
+        } else {
+          el.optSummaryBadge.className = 'tag-opt';
+          el.optSummaryBadge.textContent = '비워도 돼요';
+        }
+
+        // Build prompt output
+        const result = buildPrompt(vals);
+        latestPlainPrompt = result.plain;
+        el.promptPreview.innerHTML = result.html;
+        el.charCount.textContent = `${latestPlainPrompt.length.toLocaleString('ko-KR')}자`;
+
+        // Gentle warning banner when partially filled or invalid URL
+        const missingLabels = [];
+        if (!vals.productUrl) missingLabels.push('상세페이지 주소');
+        if (!vals.qty1Url) missingLabels.push('링크오더 1번');
+        if (!vals.qty2Url) missingLabels.push('링크오더 2번');
+        if (!vals.qty3Url) missingLabels.push('링크오더 3번');
+
+        if (reqWarnings > 0) {
+          el.missingBanner.classList.add('visible');
+          el.missingBannerText.textContent = '일부 주소가 http:// 또는 https://로 시작하지 않아요. 확인해 주세요.';
+        } else if (reqFilled > 0 && missingLabels.length > 0) {
+          el.missingBanner.classList.add('visible');
+          el.missingBannerText.textContent = `남은 항목: ${missingLabels.join(', ')}`;
+        } else {
+          el.missingBanner.classList.remove('visible');
+          el.missingBannerText.textContent = '';
+        }
+
+        saveToStorage(vals);
+      }
+
+      function showToast(message) {
+        el.toastText.textContent = message;
+        el.toast.classList.add('show');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.toast.classList.remove('show');
+        }, 2400);
+      }
+
+      function fallbackCopyText(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        let ok = false;
+        try {
+          ok = document.execCommand('copy');
+        } catch (err) {
+          ok = false;
+        }
+        document.body.removeChild(ta);
+        return ok;
+      }
+
+      async function handleCopy() {
+        let copied = false;
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          try {
+            await navigator.clipboard.writeText(latestPlainPrompt);
+            copied = true;
+          } catch (err) {
+            copied = fallbackCopyText(latestPlainPrompt);
+          }
+        } else {
+          copied = fallbackCopyText(latestPlainPrompt);
+        }
+
+        if (copied) {
+          el.copyBtn.classList.add('copied');
+          el.copyBtnText.textContent = '복사 완료! 채팅창에 붙여넣기';
+          el.copyIcon.innerHTML = '<polyline points="20 6 9 17 4 12"></polyline>';
+          showToast('프롬프트가 복사되었습니다! Gemini 채팅창에 붙여넣어 주세요.');
+
+          if (copyBtnTimer) clearTimeout(copyBtnTimer);
+          copyBtnTimer = setTimeout(() => {
+            el.copyBtn.classList.remove('copied');
+            el.copyBtnText.textContent = '세팅된 프롬프트 한 번에 복사';
+            el.copyIcon.innerHTML =
+              '<rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>' +
+              '<path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>';
+          }, 2300);
+        } else {
+          showToast('자동 복사가 제한되었어요. 미리보기 글을 직접 선택해 복사해 주세요.');
+        }
+      }
+
+      async function handlePasteField(targetId, btn) {
+        const input = el[targetId];
+        if (!input) return;
+
+        if (!navigator.clipboard || typeof navigator.clipboard.readText !== 'function') {
+          input.focus();
+          showToast('입력 칸을 길게 누르거나 Ctrl+V(Cmd+V)로 붙여넣어 주세요.');
+          return;
+        }
+
+        try {
+          const text = await navigator.clipboard.readText();
+          const cleaned = (text || '').trim();
+          if (!cleaned) {
+            input.focus();
+            showToast('클립보드가 비어 있어요. 주소를 복사한 뒤 다시 눌러 주세요.');
+            return;
+          }
+          input.value = cleaned;
+          render();
+          btn.classList.add('pasted');
+          const origLabel = btn.textContent;
+          btn.textContent = '완료!';
+          setTimeout(() => {
+            btn.classList.remove('pasted');
+            btn.textContent = origLabel;
+          }, 1200);
+          showToast('주소를 붙여넣었어요!');
+        } catch (err) {
+          input.focus();
+          showToast('권한 제한으로 직접 붙여넣기(Ctrl+V / 길게 누르기)를 이용해 주세요.');
+        }
+      }
+
+      function handleDownload() {
+        const slug = (el.folderSlug.value || '').trim()
+          .replace(/[^a-zA-Z0-9_-]+/g, '-')
+          .replace(/^-+|-+$/g, '');
+        const filename = slug ? `gcoop-prompt-${slug}.txt` : 'gcoop-prompt.txt';
+
+        const blob = new Blob([latestPlainPrompt], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast(`${filename} 파일로 저장했어요.`);
+      }
+
+      function handleFillSample() {
+        FIELD_IDS.forEach((id) => {
+          el[id].value = SAMPLE_DATA[id];
+        });
+        render();
+        showToast('예시 주소를 채웠어요! 실제 주소로 바꿔 사용해 보세요.');
+      }
+
+      function handleReset() {
+        FIELD_IDS.forEach((id) => {
+          el[id].value = '';
+        });
+        el.optionalDetails.open = false;
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+        } catch (err) {
+          // ignore
+        }
+        render();
+        showToast('입력 내용을 초기화했어요.');
+        el.productUrl.focus();
+      }
+
+      // Wire events
+      FIELD_IDS.forEach((id) => {
+        el[id].addEventListener('input', render);
+        el[id].addEventListener('change', render);
+      });
+
+      document.querySelectorAll('[data-clear]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.getAttribute('data-clear');
+          if (el[targetId]) {
+            el[targetId].value = '';
+            render();
+            el[targetId].focus();
+          }
+        });
+      });
+
+      document.querySelectorAll('[data-paste]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.getAttribute('data-paste');
+          handlePasteField(targetId, btn);
+        });
+      });
+
+      el.fillSampleBtn.addEventListener('click', handleFillSample);
+      el.resetBtn.addEventListener('click', handleReset);
+      el.copyBtn.addEventListener('click', handleCopy);
+      el.downloadBtn.addEventListener('click', handleDownload);
+
+      // Initialize with all fields completely empty for effortless pasting
+      FIELD_IDS.forEach((id) => { el[id].value = ''; });
+      try { localStorage.removeItem(STORAGE_KEY); } catch (err) {}
+      render();
+    })();
+  </script>
+</body>
+</html>
