@@ -72,17 +72,17 @@
       '(function(){',
       "var root=document.getElementById('gcp');if(!root||root.getAttribute('data-ready'))return;root.setAttribute('data-ready','1');",
       'var C=' + JSON.stringify(cfg).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026') + ';',
-      'var RETAIL=C.retail,T=C.t,S=C.s,LINKS=C.links,Q=1;',
+      'var RETAIL=C.retail,T=C.t,LINKS=C.links,Q=1;',
       "function won(n){return String(n).replace(/\\B(?=(\\d{3})+(?!\\d))/g,',')+'\\uc6d0';}",
       'function each(sel,fn){Array.prototype.forEach.call(root.querySelectorAll(sel),fn);}',
       'function pos(n){return Math.sign(n)===1;}',
-      'function ship(q){var v=S?S[q-1]:null;if(typeof v===\'number\')return v;return pos(50000-T[q-1])?2500:0;}',
-      'function setQty(q){Q=q;var t=T[q-1],s=ship(q),d=RETAIL*q-t;',
+      'function ship(q){return pos(50000-T[q])?2500:0;}',
+      'function setQty(q){Q=q;var t=T[q],s=ship(q),d=RETAIL*q-t;',
       "each('.gct-qty button',function(b){b.className=(+b.getAttribute('data-q')===q)?'on':'';});",
       "each('[data-gc=\"retail\"]',function(e){e.textContent=won(RETAIL);});",
-      "each('[data-gc=\"price\"]',function(e){e.textContent=won(T[0]);});",
-      "each('[data-gc=\"retailrow\"]',function(e){e.style.display=pos(RETAIL-T[0])?'':'none';});",
-      "each('[data-gc=\"disc\"]',function(e){var p=Math.floor(d*100/(RETAIL*q));e.textContent=(t===T[0]*q?'':q+'\\uac1c \\uad6c\\ub9e4 \\uc2dc ')+p+'% \\ud560\\uc778';e.style.display=pos(p)?'':'none';});",
+      "each('[data-gc=\"price\"]',function(e){e.textContent=won(T[1]);});",
+      "each('[data-gc=\"retailrow\"]',function(e){e.style.display=pos(RETAIL-T[1])?'':'none';});",
+      "each('[data-gc=\"disc\"]',function(e){var p=Math.floor(d*100/(RETAIL*q));e.textContent=(t===T[1]*q?'':q+'\\uac1c \\uad6c\\ub9e4 \\uc2dc ')+p+'% \\ud560\\uc778';e.style.display=pos(p)?'':'none';});",
       "each('[data-gc=\"sum\"]',function(e){e.textContent=won(t+s);});",
       "each('[data-gc=\"ship\"]',function(e){e.textContent=s?won(s):'\\ubb34\\ub8cc';});",
       "each('[data-gc=\"save\"]',function(e){e.textContent=(pos(d)?('\\uc18c\\ube44\\uc790\\uac00 '+won(RETAIL*q)+' \\ub300\\ube44 '+won(d)+' \\uc808\\uc57d'):'')+(s?' (\\ubc30\\uc1a1\\ube44 '+won(s)+' \\ud3ec\\ud568)':'');});",
@@ -97,36 +97,40 @@
       "Array.prototype.forEach.call(root.querySelectorAll('.gc-mo .tab-view-box'),function(b,k){b.classList.toggle('on',k===i);});",
       '}',
       "Array.prototype.forEach.call(root.querySelectorAll('.gc-mo .tab-view-btn'),function(b,k){b.addEventListener('click',function(){setTab(k);var d=root.querySelector('.gcd');var y=d.getBoundingClientRect().top;window.scrollBy(0,Math.min(0,y));});});",
-      /* 최신 가격표가 있으면 금액을 갱신한다. 못 읽으면 위의 금액을 그대로 쓴다. */
-      "if(C.id!==''){try{fetch(C.site+'data/prices.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var p=j?j[C.id]:null;if(p){if(pos(p.retail)){RETAIL=p.retail;}if(p.t){if(p.t.length===3){if(pos(p.t[0])){T=p.t;S=p.s||null;}}}setQty(Q);}}).catch(function(){});}catch(e){}}",
+      /* 최신 가격표가 있으면, 직접 정한 금액이 아닌 수량만 갱신한다. 못 읽으면 위의 금액을 그대로 쓴다. */
+      "if(C.id!==''){try{fetch(C.site+'data/prices.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var p=j?j[C.id]:null;if(!p){return;}if(!C.lr){if(pos(p.retail)){RETAIL=p.retail;}}var U=0;if(p.t){if(pos(p.t[0])){U=p.t[0];}}Object.keys(T).forEach(function(k){if(C.lock.indexOf(+k)!==-1){return;}var v=0;if(k==='5'){v=p.t5||U*5;}else if(p.t){v=p.t[+k-1];}if(pos(v)){T[k]=v;}});setQty(Q);}).catch(function(){});}catch(e){}}",
       '})();'
     ].join('\n');
   }
 
-  /* 수량별 금액: 따로 정해진 값이 없으면 1개 가격 x 수량 */
-  function totals(p, o) {
-    var base = (o && o.t) || p.t || null;
-    var unit = (base && base[0]) || p.price;
-    return [unit, (base && base[1]) || unit * 2, (base && base[2]) || unit * 3];
+  var QS = [1, 2, 3, 5];
+
+  /* 가격표 기준 금액: 수량별로 정해진 값이 없으면 1개 가격 x 수량 */
+  function baseAmount(p, q) {
+    var unit = (p.t && p.t[0]) || p.price;
+    if (q === 5) return p.t5 || unit * 5;
+    return (p.t && p.t[q - 1]) || unit * q;
   }
 
-  /* p: 제품 자료, o: {links:{1,2,3}, retail, t:[1개,2개,3개 금액], live} */
+  /* p: 제품 자료(+가격표 retail, t, t5)
+     o: {links:{1,2,3,5}, t:{수량:직접 정한 금액}, retail: 직접 정한 소비자가} */
   function build(p, o) {
-    var retail = o.retail || p.retail, t = totals(p, o), s = (!o.t && p.s) ? p.s : null;
-    var cfg = {
-      id: o.live === false ? '' : String(p.id),
-      site: SITE, retail: retail, t: t, s: s,
-      links: {}
-    };
-    /* 링크오더를 넣은 수량만 버튼으로 보여 준다 (1개는 필수, 2·3개는 선택) */
-    var qs = [1, 2, 3].filter(function (q) { return !!o.links[q]; });
-    qs.forEach(function (q) { cfg.links[String(q)] = o.links[q]; });
+    var fixed = o.t || {};
+    var qs = QS.filter(function (q) { return !!o.links[q]; });
+    var cfg = { id: String(p.id), site: SITE, retail: o.retail || p.retail, lr: o.retail ? 1 : 0, t: {}, lock: [], links: {} };
+    qs.forEach(function (q) {
+      cfg.links[String(q)] = o.links[q];
+      if (fixed[q]) { cfg.t[String(q)] = fixed[q]; cfg.lock.push(q); }
+      else cfg.t[String(q)] = (q !== 1 && fixed[1]) ? fixed[1] * q : baseAmount(p, q);
+    });
+    /* 1개 금액을 직접 정했는데 다른 수량은 비워 둔 경우: 1개 금액 x 수량으로 고정 */
+    if (fixed[1]) qs.forEach(function (q) { if (cfg.lock.indexOf(q) === -1) cfg.lock.push(q); });
+    var retail = cfg.retail, t1 = cfg.t['1'], s1 = shipOf(t1);
     var qtyRow = qs.length > 1
       ? '<li><span class="k">수량</span><span class="v"><span class="gct-qty">' + qs.map(function (q, i) {
           return '<button type="button" data-q="' + q + '"' + (i === 0 ? ' class="on"' : '') + '>' + q + '개</button>';
         }).join('') + '</span></span></li>'
       : '';
-    var s1 = (s && typeof s[0] === 'number') ? s[0] : shipOf(t[0]);
     var desc = esc(p.desc || '').replace(/\n/g, '<br>');
     var body = [
       '<div id="gcp">',
@@ -137,24 +141,24 @@
       p.en ? '<p class="gct-en">' + esc(p.en) + '</p>' : '',
       desc ? '<p class="gct-desc">' + desc + '</p>' : '',
       '<ul class="gct-list">',
-      '<li data-gc="retailrow"' + (retail > t[0] ? '' : ' style="display:none"') + '><span class="k">소비자가</span><span class="v retail" data-gc="retail">' + won(retail) + '</span></li>',
-      '<li><span class="k">링크오더가</span><span class="v sale"><span data-gc="price">' + won(t[0]) + '</span><span class="gct-disc" data-gc="disc"></span></span></li>',
+      '<li data-gc="retailrow"' + (retail > t1 ? '' : ' style="display:none"') + '><span class="k">소비자가</span><span class="v retail" data-gc="retail">' + won(retail) + '</span></li>',
+      '<li><span class="k">링크오더가</span><span class="v sale"><span data-gc="price">' + won(t1) + '</span><span class="gct-disc" data-gc="disc"></span></span></li>',
       '<li><span class="k">배송비</span><span class="v"><span data-gc="ship">' + (s1 ? won(s1) : '무료') + '</span> <small>(50,000원 이상 구매 시 무료배송)</small></span></li>',
       qtyRow,
       '</ul>',
-      '<div class="gct-total"><span class="lab">총 결제금액</span><span class="sum" data-gc="sum">' + won(t[0] + s1) + '</span><span class="save" data-gc="save"></span></div>',
+      '<div class="gct-total"><span class="lab">총 결제금액</span><span class="sum" data-gc="sum">' + won(t1 + s1) + '</span><span class="save" data-gc="save"></span></div>',
       '<a class="gct-buy" data-gc="buy" href="' + esc(o.links[1]) + '" target="_blank" rel="noopener">구매하기</a>',
       '<p class="gct-note"><b>회원가입 없이 회원가(링크오더가)로 구매</b>할 수 있어요. 구매하기를 누르면 선택한 수량의 지쿱 공식 주문 페이지가 새 창으로 열립니다. 주문 페이지에서는 수량을 바꿀 수 없으니 여기서 먼저 골라 주세요.</p>',
       '</div>',
       '</div>',
       '<div class="gcd"><div class="gc-mo">' + p.html + '</div></div>',
       '<div class="gcfoot">지쿱 파트너스 링크오더 안내 페이지입니다. 결제와 배송은 지쿱(GCOOP) 공식 주문 페이지에서 진행됩니다.</div>',
-      '<div class="gcbar"><div class="t"><span data-gc="barq">수량 1개</span><strong data-gc="sum">' + won(t[0] + s1) + '</strong></div><a data-gc="buy" href="' + esc(o.links[1]) + '" target="_blank" rel="noopener">구매하기</a></div>',
+      '<div class="gcbar"><div class="t"><span data-gc="barq">수량 1개</span><strong data-gc="sum">' + won(t1 + s1) + '</strong></div><a data-gc="buy" href="' + esc(o.links[1]) + '" target="_blank" rel="noopener">구매하기</a></div>',
       '</div>'
     ].join('\n');
     return '<link href="https://fonts.googleapis.com/css?family=Noto+Sans+KR:400,500,700,800&display=swap" rel="stylesheet">\n' +
       '<style>' + TOPCSS + '\n' + p.css + '\n' + TAILCSS + '</style>\n' + body + '\n<script>' + pageScript(cfg) + '<\/script>';
   }
 
-  global.GCGen = { build: build, won: won, totals: totals, SITE: SITE };
+  global.GCGen = { build: build, won: won, baseAmount: baseAmount, QS: QS, SITE: SITE };
 })(window);

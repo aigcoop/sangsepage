@@ -97,6 +97,12 @@
     .sheet-in button{margin-top:14px;width:100%;padding:12px;border:0;border-radius:10px;background:var(--primary);color:#fff;font-size:15px;font-weight:800;cursor:pointer}
     .guide-link{display:flex;align-items:center;justify-content:center;margin-top:12px;padding:12px 14px;border-radius:10px;background:var(--primary-soft);border:1.5px solid var(--primary-border);color:var(--primary-darker);font-size:14px;font-weight:800;text-decoration:none;text-align:center}
     .guide-link:hover{background:var(--primary);border-color:var(--primary);color:#fff}
+    .amt{margin-top:9px;padding:10px 11px;border-radius:10px;background:#f4fbfb;border:1px solid var(--primary-border)}
+    .amt label{display:block;font-size:12px;font-weight:700;color:var(--text-2);margin:6px 0 4px}
+    .amt-info{font-size:12.5px;line-height:1.5;color:var(--primary-darker);font-weight:600}
+    .amt-info.warn{color:var(--warn-text)}
+    .amt-info small{display:block;font-weight:500;color:var(--text-2);font-size:12px}
+    .amt-inp{padding:9px 11px;font-size:14px;font-weight:700}
     [hidden]{display:none!important}
   </style>
 </head>
@@ -120,7 +126,7 @@
   <main class="grid">
     <section class="card">
       <div class="card-h">
-        <div><h2><span class="step">1</span>주소 붙여넣기</h2><div class="sub">상세페이지 주소와 1개 링크오더는 필수, 2개·3개 링크오더는 선택이에요.</div></div>
+        <div><h2><span class="step">1</span>주소 붙여넣기</h2><div class="sub">상세페이지 주소와 1개 링크오더는 필수, 2개·3개·5개 링크오더는 선택이에요.</div></div>
         <button type="button" id="resetBtn" class="ghost">초기화</button>
       </div>
       <div class="card-b">
@@ -134,31 +140,53 @@
             </div>
           </div>
           <div id="f-q1" class="field">
-            <div class="lab"><label for="q1"><span class="num">2</span>링크오더 1번(수량 1개)</label><span class="state" id="s-q1">필수</span></div>
+            <div class="lab"><label for="q1"><span class="num">2</span>링크오더 수량 1개</label><span class="state" id="s-q1">필수</span></div>
             <input id="q1" class="inp" type="url" placeholder="수량 1개로 만든 링크오더 주소" autocomplete="off" spellcheck="false" />
             <p class="hint warn" id="h-q1" hidden></p>
+            <div class="amt" id="amt-q1" hidden>
+              <div class="amt-info" id="i-q1"></div>
+              <label for="a1">결제금액 (배송비 제외)</label>
+              <input id="a1" class="inp amt-inp" type="text" inputmode="numeric" placeholder="자동" />
+            </div>
           </div>
           <div id="f-q2" class="field">
-            <div class="lab"><label for="q2"><span class="num">3</span>링크오더 2번(수량 2개)</label><span class="state" id="s-q2">선택</span></div>
+            <div class="lab"><label for="q2"><span class="num">3</span>링크오더 수량 2개</label><span class="state" id="s-q2">선택</span></div>
             <input id="q2" class="inp" type="url" placeholder="수량 2개 링크오더 주소 (없으면 비워 두세요)" autocomplete="off" spellcheck="false" />
             <p class="hint warn" id="h-q2" hidden></p>
+            <div class="amt" id="amt-q2" hidden>
+              <div class="amt-info" id="i-q2"></div>
+              <label for="a2">결제금액 (배송비 제외)</label>
+              <input id="a2" class="inp amt-inp" type="text" inputmode="numeric" placeholder="자동" />
+            </div>
           </div>
           <div id="f-q3" class="field">
-            <div class="lab"><label for="q3"><span class="num">4</span>링크오더 3번(수량 3개)</label><span class="state" id="s-q3">선택</span></div>
+            <div class="lab"><label for="q3"><span class="num">4</span>링크오더 수량 3개</label><span class="state" id="s-q3">선택</span></div>
             <input id="q3" class="inp" type="url" placeholder="수량 3개 링크오더 주소 (없으면 비워 두세요)" autocomplete="off" spellcheck="false" />
             <p class="hint warn" id="h-q3" hidden></p>
+            <div class="amt" id="amt-q3" hidden>
+              <div class="amt-info" id="i-q3"></div>
+              <label for="a3">결제금액 (배송비 제외)</label>
+              <input id="a3" class="inp amt-inp" type="text" inputmode="numeric" placeholder="자동" />
+            </div>
           </div>
-          <p class="hint" style="margin:0 2px">2개·3개 링크오더를 비워 두면 그 수량 버튼은 만들어지지 않아요. 1개만 넣으면 수량 선택 없이 구매하기 버튼만 나와요. 값이 큰 제품은 1개만 넣으면 돼요.</p>
+          <div id="f-q5" class="field">
+            <div class="lab"><label for="q5"><span class="num">5</span>링크오더 수량 5개</label><span class="state" id="s-q5">선택</span></div>
+            <input id="q5" class="inp" type="url" placeholder="수량 5개 링크오더 주소 (없으면 비워 두세요)" autocomplete="off" spellcheck="false" />
+            <p class="hint warn" id="h-q5" hidden></p>
+            <div class="amt" id="amt-q5" hidden>
+              <div class="amt-info" id="i-q5"></div>
+              <label for="a5">결제금액 (배송비 제외)</label>
+              <input id="a5" class="inp amt-inp" type="text" inputmode="numeric" placeholder="자동" />
+            </div>
+          </div>
+          <p class="hint" style="margin:0 2px">수량 2개·3개·5개 링크오더는 있는 것만 넣으세요. 넣은 수량만 버튼으로 만들어져요. 링크오더를 넣으면 주문 페이지의 금액을 자동으로 읽어 와요.</p>
         </div>
 
         <details class="opt" id="priceBox">
-          <summary><span>가격 직접 고치기 (선택)</span><span id="priceSum" style="color:var(--muted);font-weight:600">자동</span></summary>
+          <summary><span>소비자가 직접 고치기 (선택)</span><span id="priceSum" style="color:var(--muted);font-weight:600">자동</span></summary>
           <div class="opt-b">
             <div class="full"><label for="retail">소비자가 (1개, 원)</label><input id="retail" class="inp" type="text" inputmode="numeric" placeholder="자동" /></div>
-            <div class="full"><label for="t1">1개 링크오더 결제금액 (배송비 제외, 원)</label><input id="t1" class="inp" type="text" inputmode="numeric" placeholder="자동" /></div>
-            <div><label for="t2">2개 결제금액 (원)</label><input id="t2" class="inp" type="text" inputmode="numeric" placeholder="자동" /></div>
-            <div><label for="t3">3개 결제금액 (원)</label><input id="t3" class="inp" type="text" inputmode="numeric" placeholder="자동" /></div>
-            <p class="hint full">비워 두면 저장된 가격표의 금액이 들어가고, 가격표가 바뀌면 올린 글의 금액도 함께 바뀌어요. 여기에 직접 적으면 그 글은 적은 금액으로 고정돼요. 링크오더 주문 페이지에 나오는 결제금액을 그대로 적어 주세요.</p>
+            <p class="hint full">비워 두면 링크오더에서 읽은 소비자가나 저장된 가격표의 금액이 들어가요.</p>
           </div>
         </details>
 
@@ -177,7 +205,7 @@
 
     <section id="outCard" class="card sticky">
       <div class="card-h">
-        <div><h2><span class="step">2</span><span id="outTitle">코드 복사하기</span></h2><div class="sub" id="outSub">제품과 링크오더 3개가 들어가면 바로 준비돼요.</div></div>
+        <div><h2><span class="step">2</span><span id="outTitle">코드 복사하기</span></h2><div class="sub" id="outSub">제품과 1개 링크오더만 들어가면 바로 준비돼요.</div></div>
       </div>
       <div class="card-b">
         <div class="cta">
@@ -207,8 +235,8 @@
   </div>
 </div>
 
-<script src="gen.js?v=4"></script>
-<script src="app.js?v=5"></script>
+<script src="gen.js?v=5"></script>
+<script src="app.js?v=6"></script>
 <script src="install.js?v=1"></script>
 </body>
 </html>

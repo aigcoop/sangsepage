@@ -1,5 +1,5 @@
 /* 설치형 앱 지원용. 항상 최신 내용을 먼저 받아 오고, 인터넷이 끊겼을 때만 저장본을 보여 준다. */
-var CACHE = 'sangsepage-v1';
+var CACHE = 'sangsepage-v2';
 self.addEventListener('install', function (e) { self.skipWaiting(); });
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (ks) {
